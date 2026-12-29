@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CL-8450 Phase 2 – Subway Location API Integration – Ticket Report</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 32px; color: #222; background: #f6f7f9; }
+  h1 { margin: 0 0 4px; }
+  h2 { margin-top: 36px; border-bottom: 2px solid #ddd; padding-bottom: 6px; }
+  h3 { margin-bottom: 4px; }
+  .meta { color: #555; margin-bottom: 20px; line-height: 1.6; }
+  .box { background: #fff; border-radius: 8px; padding: 16px 22px; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 18px; }
+  .status { font-weight: 600; padding: 2px 10px; border-radius: 10px; font-size: 12px; display: inline-block; }
+  .Open { background: #fff8c5; color: #9a6700; }
+  .PendingRelease { background: #ddf4ff; color: #0969da; }
+  .InProgress { background: #fff1e5; color: #bc4c00; }
+  .Cancelled { background: #eee; color: #777; text-decoration: line-through; }
+  .Done, .QAComplete { background: #dafbe1; color: #1a7f37; }
+  ul { margin: 6px 0; padding-left: 22px; }
+  .comment { border-left: 3px solid #d0d7de; padding: 6px 12px; margin: 8px 0; background: #f9fafb; font-size: 14px; }
+  .comment b { color: #24292f; }
+  .comment .date { color: #888; font-size: 12px; }
+  .note { background: #fff8c5; border-left: 4px solid #9a6700; padding: 10px 16px; margin: 10px 0; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { border: 1px solid #ddd; padding: 6px 10px; font-size: 14px; text-align: left; }
+  th { background: #24292f; color: #fff; }
+  .toolbar { margin-bottom: 20px; }
+  button { background: #0969da; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+  button:hover { background: #0550ae; }
+  @media print { .toolbar { display: none; } body { background: #fff; } .box { box-shadow: none; border: 1px solid #ddd; } }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="window.print()">Save as PDF / Print</button>
+</div>
+
+<h1>CL-8450 — Phase 2: Subway Location API Integration</h1>
+<div class="meta">
+  Jira: <a href="https://cri.atlassian.net/browse/CL-8450" target="_blank">https://cri.atlassian.net/browse/CL-8450</a> ·
+  Parent: CL-8250 (Subway Proprietary POS Integration) ·
+  Type: Epic · Priority: 3 - Medium · Status: <span class="status Open">Open</span> · Assignee: none
+</div>
+
+<div class="box">
+  <h3>Background</h3>
+  <p>The Subway Location API returns each store's address and hours. Clarity fetches this for each store, saves the address on the site, and saves the operating hours as the site's Hours of Operation. A sync keeps the data current. Holiday hours are a separate card, for when Clarity can store them.</p>
+  <p>No comments on the epic itself.</p>
+</div>
+
+<h2>Child Stories (4)</h2>
+
+<div class="box">
+  <h3>CL-8451 — Fetch and Save Store Address <span class="status Open">Open</span></h3>
+  <p><b>User story:</b> As a Content Manager I want each store's address imported from the Subway Location API so that site details in Clarity match Subway's data.</p>
+  <p><b>Acceptance Criteria</b></p>
+  <ul>
+    <li>For each Site code in Clarity, Clarity calls the Location API (open question — which exact endpoint, not yet resolved on the ticket).</li>
+    <li>The response is matched to the Clarity site on <b>Site Code = locationId</b>.</li>
+    <li>Street Address 1, 2 and 3, City, State, Zip Code, timezone and Country are saved on the site, using the field mapping.</li>
+    <li>If the <code>locationId</code> isn't in Clarity, it's skipped and logged. No new site is created.</li>
+  </ul>
+  <p><i>No comments.</i></p>
+</div>
+
+<div class="box">
+  <h3>CL-8452 — Fetch and Save Store Hours of Operation <span class="status PendingRelease">Pending Release</span></h3>
+  <p><b>User story:</b> As a Content Manager I want each store's operating hours imported from the Subway Location API so that the site's Hours of Operation match Subway's data.</p>
+  <p><b>Acceptance Criteria</b></p>
+  <ul>
+    <li>For each day, Monday to Sunday, Clarity reads <code>restaurantOperatingHours</code> and saves the open and close times on the site's Hours of Operation.</li>
+    <li>If a day is missing from the response, that day's existing hours aren't changed, and it's logged.</li>
+    <li>If a site's sync fails, its existing hours aren't changed.</li>
+  </ul>
+  <p><b>Comments</b></p>
+  <div class="comment"><b>Theo Wardhaugh</b> <span class="date">2026-12-08</span><br>Refactored existing HOO integration code for Culver's as a starting point for Subway HOO, implemented Subway HOPO with unit tests.</div>
+  <div class="comment"><b>Meetty Abraham</b> <span class="date">2026-12-09</span><br>Does HOO finish by Dec 21? I see it in pending release, and it's a later-phase item.</div>
+  <div class="comment"><b>Ghulam Murtza</b> <span class="date">2026-12-09</span><br>I think Theo can confirm.</div>
+  <div class="comment"><b>Theo Wardhaugh</b> <span class="date">2026-12-09</span><br>Probably, but it isn't on the critical path, so if it isn't ready, we don't include it. If it is ready and we don't want the customer to see it, we don't enable it. There is an initial load, and then after that we'll update via webhooks.</div>
+  <div class="note"><b>Test note:</b> code is built on the same pattern as the Culver's HOO integration (CL-8135/CL-8201), which is already tested and passing in QE. Initial load + webhook-driven updates afterward — not a scheduled sync (see CL-8453 below).</div>
+</div>
+
+<div class="box">
+  <h3>CL-8453 — Scheduled Sync - Location API Integration <span class="status Open">Open</span></h3>
+  <p><b>User story:</b> As an Admin I want store address and hours synced on a set cadence so that changes from Subway appear in Clarity without manual updates.</p>
+  <p><b>Acceptance Criteria</b></p>
+  <ul>
+    <li>The sync runs daily, or on a configured cadence. An admin can also run it manually for all locations or one location.</li>
+    <li>Each run applies Stories 1 and 2 (CL-8451, CL-8452).</li>
+    <li>One location failing doesn't stop the others.</li>
+    <li>Each run logs, per location, what was updated, unchanged, skipped and failed.</li>
+  </ul>
+  <div class="note">
+    <b>⚠ Will not be implemented as written.</b> Subway told the team their site-retrieval API is limited to 20 locations per call and they will not improve its performance, making a scheduled full sync impractical. Subway's position: a site only needs to be imported once; after that, updates must come through the webhook (see CL-8452), not a scheduled pull.
+  </div>
+  <p><b>Comments</b></p>
+  <div class="comment"><b>Theo Wardhaugh</b> <span class="date">2026-12-08</span><br>Today in a meeting Subway basically said they will NOT improve the performance of the site retrieval APIs, it will be limited to 20 locations per call, which makes it take forever. They also stated that the site will only need to be imported once, after which we must make the webhook work so that updates can be pushed for individual sites.<br><br>This means we will not implement this ticket but sites will be available from the POS Sites page.</div>
+  <div class="comment"><b>Meetty Abraham</b> <span class="date">2026-12-09</span><br>In future we may need to integrate to capture Hours of Operation. So that is not possible?</div>
+  <div class="comment"><b>Theo Wardhaugh</b> <span class="date">2026-12-09</span><br>This ticket is for running that on a schedule. What you're concerned about is in CL-8452.</div>
+  <div class="note"><b>Test impact:</b> do not write test cases expecting a scheduled/batch sync job for this epic. One-time import + per-site webhook updates is the actual design; test that path instead.</div>
+</div>
+
+<div class="box">
+  <h3>CL-8454 — Holiday and Special Hours <span class="status Open">Open</span></h3>
+  <p><b>User story:</b> As a Content Manager I want each store's holiday hours imported from the Subway Location API so that menu boards follow special hours on dates like Christmas Day.</p>
+  <p><b>⚠ Dependency noted on the ticket itself:</b> "This must be done once Clarity can save overrides for HOO" — i.e. blocked until Clarity's Hours of Operation feature supports date-specific overrides.</p>
+  <p><b>Acceptance Criteria</b></p>
+  <ul>
+    <li>Clarity reads <code>locationHours.holidayHours</code> for each store.</li>
+    <li>For each entry, Clarity saves the <b>date</b> and its <b>open and close times</b>.</li>
+    <li>On that date, the holiday hours replace the regular hours for that store.</li>
+    <li>The holiday hours update through the same sync as Story 3 (CL-8453) — which itself will not be implemented as a scheduled sync; this dependency needs re-checking once CL-8453's direction is finalized.</li>
+  </ul>
+  <p><i>No comments.</i></p>
+</div>
+
+<h2>Status Summary</h2>
+<table>
+<tr><th>Key</th><th>Summary</th><th>Status</th><th>Ready to test?</th></tr>
+<tr><td>CL-8450</td><td>Epic</td><td>Open</td><td>—</td></tr>
+<tr><td>CL-8451</td><td>Fetch and Save Store Address</td><td>Open</td><td>No — not built yet</td></tr>
+<tr><td>CL-8452</td><td>Fetch and Save Store Hours of Operation</td><td>Pending Release</td><td><b>Yes</b> — closest to QE-ready</td></tr>
+<tr><td>CL-8453</td><td>Scheduled Sync - Location API Integration</td><td>Open</td><td>No — will not be implemented as scoped</td></tr>
+<tr><td>CL-8454</td><td>Holiday and Special Hours</td><td>Open</td><td>No — blocked on HOO override support</td></tr>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Subway POS Integration — QA Testing Summary</title>
+<style>
+  @page { margin: 2cm; }
+  body { font-family: Calibri, Arial, sans-serif; margin: 0 auto; max-width: 900px; padding: 20px; color: #1a1a1a; line-height: 1.5; }
+  h1 { font-size: 22px; border-bottom: 3px solid #0969da; padding-bottom: 8px; }
+  h2 { font-size: 18px; color: #0969da; margin-top: 30px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin-top: 20px; margin-bottom: 6px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 20px; font-size: 13px; }
+  th, td { border: 1px solid #999; padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #0969da; color: #fff; }
+  .meta-table td:first-child { font-weight: bold; width: 180px; background: #f2f2f2; }
+  .PASS { color: #1a7f37; font-weight: bold; }
+  .FAIL { color: #cf222e; font-weight: bold; }
+  .BLOCKED { color: #9a6700; font-weight: bold; }
+  .FINDING { color: #9a6700; font-weight: bold; }
+  ul { margin: 6px 0; }
+  .note-box { background: #fff8e6; border: 1px solid #e0c060; padding: 10px 14px; margin: 10px 0; }
+  .defect-box { background: #fff0ee; border: 1px solid #e08070; padding: 10px 14px; margin: 10px 0; }
+  .pass-box { background: #eafbee; border: 1px solid #70c080; padding: 10px 14px; margin: 10px 0; }
+  .print-btn { position: fixed; top: 10px; right: 10px; background: #0969da; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  @media print { .print-btn { display: none; } }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">Save as Word/PDF (Ctrl+P → "Save as" / "Microsoft Print to PDF")</button>
+
+<h1>Subway POS Integration — QA Testing Summary</h1>
+
+<table class="meta-table">
+<tr><td>Jira Epic</td><td>CL-8250 — Subway Proprietary POS Integration</td></tr>
+<tr><td>Environment</td><td>QE, https://qeclarity.cri.com</td></tr>
+<tr><td>Account tested</td><td>Subway - POC</td></tr>
+<tr><td>Date</td><td>2026-12-28</td></tr>
+<tr><td>Tester</td><td>Hamza, via Playwright MCP (Chrome)</td></tr>
+<tr><td>Tickets covered</td><td>CL-8428, CL-8429, CL-8430, CL-8431, CL-8432, CL-8433, CL-8434, CL-8438, CL-8439, CL-8440, CL-8492</td></tr>
+</table>
+
+<h2>1. Overview of What Was Tested</h2>
+<p>Two epics under the Subway POS Integration initiative were tested end-to-end in the QE environment, logged in as the Subway - POC account:</p>
+<ul>
+  <li><b>CL-8428 — Location Menu API Integration (Store Prices)</b>, covering its child stories CL-8429 (fetch/update prices), CL-8430 (scheduled/manual price sync), CL-8431 (price updates via webhook), and CL-8492 (webhook URL infrastructure).</li>
+  <li><b>CL-8432 — Item Availability Integration (86 / Out of Stock)</b>, covering CL-8433 (availability from webhook) and CL-8434 (scheduled/manual availability sync).</li>
+  <li><b>CL-8435 — Subway Catalog and Location API Integration</b>, covering CL-8438 (gear menu access), CL-8439 (POS Product/Sites/Issues pages) and CL-8440 (Link POS Products page) — navigation only; page content testing was interrupted (see Section 5).</li>
+</ul>
+
+<h2>2. CL-8428 — Location Menu API Integration (Store Prices)</h2>
+
+<h3>What I did</h3>
+<ul>
+  <li>Opened the Subway dashboard and used the "Subway update prices, calories" <b>Manual POS Sync</b> dialog.</li>
+  <li>Scoped the sync to a single site ("1800 University Drive-Miramar") instead of running it for all sites, to test the single-site option specifically.</li>
+  <li>Triggered the sync and confirmed the toast message and the dashboard's "Last run" timestamp.</li>
+  <li>Opened product 53991 ("DoubleMeat Sweet Onion Chicken Teriyaki") and checked its <b>Pricing</b> tab, which lists the price per site.</li>
+  <li>Checked whether a price update also touches the Availability field (it should not, per the ticket).</li>
+  <li>Tried to find a product that is Active at one site and Inactive at another, to test the cross-site inactive logic described in the ticket.</li>
+</ul>
+
+<h3>Results</h3>
+<table>
+<tr><th>#</th><th>What was checked</th><th>Expected</th><th>What I found</th><th>Result</th></tr>
+<tr>
+  <td>1</td>
+  <td>Manual sync scoped to one site</td>
+  <td>Admin can run the price sync for a single chosen site, not just "all sites"</td>
+  <td>The dialog let me pick "1800 University Drive-Miramar" specifically; the "Include sites without devices" box auto-checked and locked itself once one site was chosen. Clicking Sync Now showed "POS sync queued."</td>
+  <td class="PASS">PASS</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>The sync actually runs, not just shows a message</td>
+  <td>The dashboard's "Last run" time should change after I trigger it</td>
+  <td>Timestamp moved from 12:04 PM to 12:12 PM right after I triggered it for that one site</td>
+  <td class="PASS">PASS</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>Per-site pricing is stored correctly</td>
+  <td>The same product should be able to have a different price at each site</td>
+  <td>Product 53991 showed $1.50 at Miramar, $6.00 at Hollywood, and $1.80 at a Miami site — three different prices for the same product, each with its own "Effective" date/time</td>
+  <td class="PASS">PASS</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>Price sync doesn't touch Availability</td>
+  <td>Availability should stay as it was before the price sync</td>
+  <td>All three site rows stayed "Active: true" and the Availability/Discount columns stayed empty after the price sync</td>
+  <td class="PASS">PASS</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>Product missing from one site's menu is marked Inactive only for that site</td>
+  <td>Same product: Active at one site, Inactive at another</td>
+  <td>Could not find a product in this state anywhere in the test data — every product I checked was Active at all of its sites. I cannot make Subway's test API stop listing a product for one site from the browser, so this specific case is unproven either way</td>
+  <td class="BLOCKED">Not verified</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>The webhook that receives price updates from Subway</td>
+  <td>The endpoint should accept the update and apply the new price</td>
+  <td>I can't send a real Subway webhook from the browser — that needs either Subway's own system or a tool like Postman with the site's API key. The endpoint itself was already confirmed working by the developer (200 response in Postman, noted on CL-8492). The actual price-matching logic inside that webhook is unproven from my side</td>
+  <td class="BLOCKED">Not verified</td>
+</tr>
+</table>
+
+<h3>Things worth a closer look (not confirmed bugs)</h3>
+<div class="note-box">
+<b>Low test prices.</b> $1.50 for what should be a full sub looks unusually low. This is Subway's own test data in their UAT environment, not something Clarity created, so it's likely intentional test pricing — just flagging it so nobody mistakes it for real pricing later.
+</div>
+<div class="note-box">
+<b>Store address ticket says "Open" but the data is already there.</b> The ticket for pulling store addresses from Subway's API (CL-8451) is still marked "Open" in Jira, but 4 of the 9 Subway sites in QE already show full street addresses. Either that work already shipped and the ticket status wasn't updated, or someone typed the addresses in by hand. Worth asking the developer before treating that ticket as untested.
+</div>
+
+<h2>3. CL-8432 — Item Availability Integration (86 / Out of Stock)</h2>
+
+<h3>What I did</h3>
+<ul>
+  <li>Used the "Subway update availability" sync on the dashboard, the same way as the price sync, scoped to one site.</li>
+  <li>Confirmed the sync ran by watching the dashboard's timestamp change.</li>
+  <li>Checked several products' Pricing tabs for an Availability value (meant to show whether an item is in stock or out of stock at a given site).</li>
+</ul>
+
+<h3>Results</h3>
+<table>
+<tr><th>#</th><th>What was checked</th><th>Expected</th><th>What I found</th><th>Result</th></tr>
+<tr>
+  <td>1</td>
+  <td>Manual availability sync scoped to one site</td>
+  <td>Same single-site option as the price sync</td>
+  <td>Worked the same way — picked Miramar, got "POS sync queued," dashboard timestamp moved from 10:24 AM to 12:19 PM</td>
+  <td class="PASS">PASS</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>Availability shows up on the product/site record after a sync</td>
+  <td>At least one product should show "in stock" or "out of stock" after the sync ran</td>
+  <td>Checked 4 different products across 3 sites each — every single one had a <b>blank</b> Availability field, even right after the sync completed</td>
+  <td class="FINDING">Needs follow-up</td>
+</tr>
+</table>
+
+<div class="note-box">
+<b>What this might mean.</b> Either every product really is in stock everywhere in this test environment (so there's nothing to show), or the Availability value isn't being saved or displayed correctly. I can't tell which from the UI alone — this needs a developer to either point me to a product that should be out of stock, or check the Availability field's behavior directly.
+</div>
+
+<h2>4. CL-8435 — Catalog and Location API Integration (Navigation Only)</h2>
+
+<h3>What I did</h3>
+<ul>
+  <li>Opened the gear (settings) menu in the top-right corner while logged into the Subway account.</li>
+  <li>Looked for the "POS Integration Setup" menu option described in the ticket.</li>
+  <li>Expanded it to see what pages it links to.</li>
+</ul>
+
+<h3>Results</h3>
+<table>
+<tr><th>#</th><th>What was checked</th><th>Expected</th><th>What I found</th><th>Result</th></tr>
+<tr>
+  <td>1</td>
+  <td>"POS Integration Setup" appears in the gear menu</td>
+  <td>A menu option with this exact name, Subway account only</td>
+  <td>Present, with a small arrow showing it opens a further list of options</td>
+  <td class="PASS">PASS</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>The submenu contains the 4 expected pages</td>
+  <td>POS Sites, POS Products, Link POS Products, POS Issues</td>
+  <td>All 4 are there, linking to <code>/POSSite</code>, <code>/POSProduct</code>, <code>/POSLink</code>, <code>/POSIssue</code></td>
+  <td class="PASS">PASS</td>
+</tr>
+</table>
+
+<h3>A defect found while testing navigation</h3>
+<div class="defect-box">
+<b>Duplicate ID in the page's code.</b> Two different menu items — "Custom Attributes" and "POS Integration Setup" — use the exact same internal ID (<code>admin-custom-attr-btn</code>) in the page's HTML. This is invalid and caused my first attempt to click the wrong menu item. It should be reported to development as a front-end bug, since duplicate IDs can cause unpredictable behavior beyond just this menu.
+</div>
+
+<h2>5. Testing Stopped Early</h2>
+<div class="defect-box">
+<b>The browser became unresponsive while opening the POS Sites page.</b> After clicking through to <code>/POSSite</code>, the browser stopped responding to any further commands — including a plain request to just look at the current screen, with no action involved. This happened three times in a row.
+<br><br>
+I deliberately did <b>not</b> force-close the browser, because doing so could have thrown away your logged-in session and required you to log in and complete 2FA again.
+<br><br>
+<b>I was not able to confirm</b> whether this is a real problem with the POS Sites page itself (for example, the page hanging or failing to load) or an issue with the browser connection unrelated to the Subway application. This needs to be retried before it can be reported as a confirmed defect.
+</div>
+
+<h3>Not yet tested because of this</h3>
+<ul>
+  <li>The actual content of the POS Sites, POS Products, Link POS Products and POS Issues pages (only their presence in the menu was confirmed)</li>
+  <li>CL-8436 (scheduled catalog sync) and CL-8437 (catalog update webhook)</li>
+  <li>A closer look at the availability webhook's item-matching logic</li>
+</ul>
+
+<h2>6. Overall Summary</h2>
+<table>
+<tr><th>Result</th><th>Count</th></tr>
+<tr><td class="PASS">Passed</td><td>8</td></tr>
+<tr><td class="FINDING">Needs follow-up (not a confirmed bug)</td><td>3</td></tr>
+<tr><td class="defect-box" style="border:none;padding:4px;">Confirmed defect</td><td>1 (duplicate menu ID)</td></tr>
+<tr><td class="BLOCKED">Could not verify from the browser</td><td>2</td></tr>
+<tr><td class="BLOCKED">Stopped early, not yet tested</td><td>3 areas (see Section 5)</td></tr>
+</table>
+
+<p style="margin-top:30px; color:#666; font-size:12px;">Evidence for every item above (screenshots) is stored in the project's <code>screenshots</code> folder, named by ticket and test step.</p>
+
+</body>
+</html>

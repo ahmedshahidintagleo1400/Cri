@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CL-8428 Location Menu API Integration (Store Prices) – QA Report</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 32px; color: #222; background: #f6f7f9; }
+  h1 { margin: 0 0 4px; }
+  .meta { color: #555; margin-bottom: 20px; line-height: 1.6; }
+  .cards { display: flex; gap: 16px; margin-bottom: 24px; }
+  .card { background: #fff; border-radius: 8px; padding: 14px 22px; box-shadow: 0 1px 3px rgba(0,0,0,.1); min-width: 110px; }
+  .card b { display: block; font-size: 26px; }
+  .pass b { color: #1a7f37; } .blocked b { color: #9a6700; } .info b { color: #0969da; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 24px; }
+  th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; vertical-align: top; font-size: 14px; }
+  th { background: #24292f; color: #fff; }
+  .s { font-weight: 600; padding: 2px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
+  .PASS { background: #dafbe1; color: #1a7f37; } .BLOCKED { background: #fff8c5; color: #9a6700; }
+  .NOTE { background: #ddf4ff; color: #0969da; }
+  td img { width: 160px; border: 1px solid #ccc; border-radius: 4px; cursor: zoom-in; display: block; }
+  h2 { margin-top: 32px; }
+  .box { background: #fff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 16px; }
+  .finding { border-left: 4px solid #9a6700; padding: 10px 16px; margin: 10px 0; background: #fff8c5; font-size: 14px; }
+  #zoom { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); align-items: center; justify-content: center; cursor: zoom-out; }
+  #zoom img { max-width: 95vw; max-height: 95vh; }
+</style>
+</head>
+<body>
+<h1>CL-8428 — Location Menu API Integration (Store Prices)</h1>
+<div class="meta">
+  Environment: QE, https://qeclarity.cri.com · Account: <b>Subway - POC</b><br>
+  Date: 2026-12-28 · Tester: Hamza, via Playwright MCP (Chrome)<br>
+  Covers child stories: CL-8429, CL-8430, CL-8431, CL-8492
+</div>
+
+<div class="cards">
+  <div class="card">Scenarios checked<b>6</b></div>
+  <div class="card pass">Passed<b>4</b></div>
+  <div class="card blocked">Not verifiable via UI<b>2</b></div>
+  <div class="card info">Findings<b>2</b></div>
+</div>
+
+<h2>Results</h2>
+<table>
+<tr><th>#</th><th>Story</th><th>Scenario</th><th>Expected</th><th>Actual</th><th>Status</th><th>Evidence</th></tr>
+<tr>
+  <td>T01</td><td>CL-8430</td>
+  <td>Manual "Sync Now" scoped to a single site</td>
+  <td>Admin can run the price sync for one specific site</td>
+  <td>Dialog offers Site Groups / Sites multiselect; selecting "1800 University Drive-Miramar" auto-checked "Include sites without devices" (disabled); clicking Sync Now showed toast "POS sync queued." and dashboard status changed to "Queued"</td>
+  <td><span class="s PASS">PASS</span></td>
+  <td><img src="../screenshots/CL-8430_T01_manual-sync-dialog.png"></td>
+</tr>
+<tr>
+  <td>T02</td><td>CL-8430</td>
+  <td>Sync actually completes and updates the dashboard timestamp</td>
+  <td>"Last run" timestamp advances after the manual trigger</td>
+  <td>Timestamp moved from "Dec 28, 2026 12:04 PM" to "Dec 28, 2026 12:12 PM" (1 site) after I triggered it</td>
+  <td><span class="s PASS">PASS</span></td>
+  <td><img src="../screenshots/CL-8428_T04_dashboard-sync-confirmed.png"></td>
+</tr>
+<tr>
+  <td>T03</td><td>CL-8429</td>
+  <td>Per-site prices are stored and shown on the product's Pricing tab</td>
+  <td>Same product shows a different price per site, with an Effective date/time</td>
+  <td>Product 53991 (DoubleMeat Sweet Onion Chicken Teriyaki): Miramar $1.50, Hollywood $6.00, Miami (49159-0) $1.80 — all Effective 12/22/2026 11:20 AM, Active: true</td>
+  <td><span class="s PASS">PASS</span></td>
+  <td><img src="../screenshots/CL-8429_T03_pricing-tab.png"></td>
+</tr>
+<tr>
+  <td>T04</td><td>CL-8429</td>
+  <td>A price update doesn't touch Availability</td>
+  <td>Availability column stays as-is for a price-only sync</td>
+  <td>Active = true on every row; Availability/Discount/Days columns stayed empty for all 3 sites after the price sync</td>
+  <td><span class="s PASS">PASS</span></td>
+  <td><img src="../screenshots/CL-8429_T03_pricing-tab.png"></td>
+</tr>
+<tr>
+  <td>T05</td><td>CL-8429</td>
+  <td>Product missing from a site's menu is marked Inactive for that site only, others unaffected</td>
+  <td>Same product: Active at Site A, Inactive at Site B</td>
+  <td>Could not reproduce via the QE UI — every price row I found for the test product was Active at all 3 of its sites. Would need a product Subway's UAT API stops returning for one specific location to exercise this.</td>
+  <td><span class="s BLOCKED">BLOCKED</span></td>
+  <td>—</td>
+</tr>
+<tr>
+  <td>T06</td><td>CL-8431</td>
+  <td>Webhook endpoint accepts a price-update payload</td>
+  <td>CL-8492's location webhook URL returns HTTP 200 (already confirmed by dev via Postman, 2026-12-15)</td>
+  <td>Not independently re-tested — firing the real Subway price webhook needs Subway's system or a Postman call with the environment API key, which isn't available from the browser session. Taking the dev's Postman evidence on CL-8492 as sufficient for the endpoint; the price-matching logic inside the webhook handler is unverified from the UI.</td>
+  <td><span class="s BLOCKED">BLOCKED</span></td>
+  <td>—</td>
+</tr>
+</table>
+
+<h2>Findings (not failures — need dev/PM input)</h2>
+<div class="box">
+  <div class="finding">
+    <b>F1 — $1.50 for a 6-inch sub.</b> Product 53991 prices at $1.50 (Miramar) and $1.80 (Miami), both well under typical menu prices. This is Subway's UAT/test environment data, not production, so it's likely intentional test pricing rather than a Clarity defect — flagging for confirmation before anyone assumes real pricing in a demo.
+  </div>
+  <div class="finding">
+    <b>F2 — CL-8451 (Fetch and Save Store Address) is still "Open" in Jira, but addresses are already populated in QE.</b> 4 of 9 Subway sites show full street address, city, state, ZIP and country (e.g. "102 North Park Rd, Hollywood, FL 33021"). Either: (a) the ticket status is stale and this already shipped, or (b) these addresses were entered manually rather than pulled from the Location API, which would mean the actual sync logic in CL-8451 is still unbuilt despite the data looking correct. Needs a dev answer before CL-8451 is marked tested.
+  </div>
+</div>
+
+<h2>Scope note</h2>
+<div class="box">
+  <p>CL-8428's description says Availability comes from a separate epic (<code>/unavailability</code>) — that's <b>CL-8432</b>, not covered in this report. The dashboard also exposes a "Subway update availability" sync button (last run confirmed) and a "Subway update hours" sync — both out of scope here; "update hours" belongs to CL-8450/CL-8452, already reported separately.</p>
+</div>
+
+<div id="zoom" onclick="this.style.display='none'"><img></div>
+<script>
+  document.querySelectorAll('td img').forEach(i => i.onclick = () => {
+    const z = document.getElementById('zoom'); z.querySelector('img').src = i.src; z.style.display = 'flex';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "digitalsignage-qa",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "auth": "playwright test --project=auth",
+    "test:hoo": "playwright test --project=hoo",
+    "test:hoo:write": "cross-env HOO_ALLOW_WRITE=1 playwright test --project=hoo",
+    "test:hoo:all": "cross-env HOO_ALLOW_WRITE=1 playwright test --project=hoo",
+    "hoo": "node scripts/run-hoo.mjs",
+    "report": "playwright show-report reports/html"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^20.0.0",
+    "cross-env": "^7.0.3",
+    "typescript": "^5.4.0"
+  }
+}

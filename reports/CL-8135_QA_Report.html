@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CL-8135 Hours of Operation – QA Report</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 32px; color: #222; background: #f6f7f9; }
+  h1 { margin: 0 0 4px; }
+  .meta { color: #555; margin-bottom: 24px; line-height: 1.6; }
+  .cards { display: flex; gap: 16px; margin-bottom: 28px; }
+  .card { background: #fff; border-radius: 8px; padding: 16px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.1); min-width: 120px; }
+  .card b { display: block; font-size: 28px; }
+  .pass b { color: #1a7f37; } .fail b { color: #cf222e; } .blocked b { color: #9a6700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; vertical-align: top; font-size: 14px; }
+  th { background: #24292f; color: #fff; position: sticky; top: 0; }
+  .s { font-weight: 600; padding: 2px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
+  .PASS { background: #dafbe1; color: #1a7f37; } .FAIL { background: #ffebe9; color: #cf222e; }
+  .BLOCKED { background: #fff8c5; color: #9a6700; }
+  td img { width: 140px; border: 1px solid #ccc; border-radius: 4px; cursor: zoom-in; display: block; margin-bottom: 4px; }
+  h2 { margin-top: 36px; }
+  .box { background: #fff; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .defect { border-left: 4px solid #cf222e; }
+  .pair { display: flex; gap: 24px; flex-wrap: wrap; }
+  .pair figure { margin: 0; text-align: center; }
+  .pair img { height: 420px; border: 1px solid #ccc; }
+  #zoom { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); align-items: center; justify-content: center; cursor: zoom-out; }
+  #zoom img { max-width: 95vw; max-height: 95vh; }
+</style>
+</head>
+<body>
+<h1>CL-8135 Hours of Operation – QA Report</h1>
+<div class="meta">
+  Environment: QE, https://qeclarity.cri.com · Account: <b>Culver's</b><br>
+  Site: Adrian MI - S Main St - 0321 (US/Eastern) · Device: SN_MHK_urldevice<br>
+  Run: 2026-12-16, 14:19–14:34 Eastern · Manual run through Playwright MCP (Chrome) · Stories: CL-8136, CL-8138, CL-8141, CL-8201
+</div>
+
+<div class="cards">
+  <div class="card">Total<b>27</b></div>
+  <div class="card pass">Passed<b>25</b></div>
+  <div class="card fail">Failed<b>1</b></div>
+  <div class="card blocked">Blocked<b>1</b></div>
+</div>
+
+<h2>End-to-end result: site hours control the screen</h2>
+<div class="box">
+  <p>Test type <code>_QA_AUTO_HOO_1</code> (0-minute on/off) assigned to SN_MHK_urldevice. Wednesday hours at Adrian MI changed around the current time (2:27 PM Eastern), then <b>Preview current schedule</b> opened.</p>
+  <div class="pair">
+    <figure><img src="../screenshots/HOO_PREVIEW_P01_outside-hours_screen.png" alt="black preview"><figcaption><b>Outside hours</b> (6:00–10:00 AM): black</figcaption></figure>
+    <figure><img src="../screenshots/HOO_PREVIEW_P02_inside-hours_screen.png" alt="content preview"><figcaption><b>Inside hours</b> (6:00 AM–11:45 PM): menu board</figcaption></figure>
+  </div>
+</div>
+
+<h2>Test cases</h2>
+<table>
+<tr><th>TC</th><th>Jira</th><th>Scenario</th><th>Expected</th><th>Actual</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>C01/C02</td><td>CL-8136</td><td>Hours of Operation column; button opens modal</td><td>Button on every row; modal with Add, Save and Cancel</td><td>Present; 6 types listed</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8136_C01_hoo-column.png"></td></tr>
+<tr><td>C04</td><td>CL-8136</td><td>New row defaults</td><td>Enabled off, both timings 30 min</td><td>Enabled off, 30/30</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8136_C04_C05_defaults.png"></td></tr>
+<tr><td>C05</td><td>CL-8136</td><td>Timing options</td><td>0 min to 3 h in 30-min steps</td><td>7 options (0–180 min)</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8136_C04_C05_defaults.png"></td></tr>
+<tr><td>C06</td><td>CL-8136</td><td>Blank name</td><td>"Name is required", Save disabled</td><td>As expected</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8136_C06_blank-name.png"></td></tr>
+<tr><td>C07</td><td>CL-8136</td><td>Duplicate name</td><td>Error on both rows, Save disabled</td><td>"Name must be unique" on both rows</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8136_C07_duplicate.png"></td></tr>
+<tr><td>C08</td><td>CL-8136</td><td>101-character name</td><td>Stops at 100</td><td>Stops at 100, saveable</td><td><span class="s PASS">PASS</span></td><td>Checked in the page</td></tr>
+<tr><td>C09</td><td>CL-8136</td><td>"all DAY" vs "ALL day"; spaces only</td><td>Not in the AC</td><td>Rejected as duplicate; spaces-only shows "Name is required"</td><td><span class="s PASS">PASS</span></td><td>Checked in the page</td></tr>
+<tr><td>C10</td><td>CL-8136</td><td>CURDD types</td><td>Read-only</td><td>Name disabled, with tooltip</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8136_C01_hoo-column.png"></td></tr>
+<tr><td>C11</td><td>CL-8136</td><td>Cancel</td><td>Nothing saved</td><td>Unchanged on reopen</td><td><span class="s PASS">PASS</span></td><td>Checked in the page</td></tr>
+<tr><td>C12/C13</td><td>CL-8136</td><td>Edit name, Enabled and timings, then save and reload</td><td>Values kept</td><td>Name, enabled, 0/0 kept</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8136_C12_C13_saved-after-reload.png"></td></tr>
+<tr><td>C15</td><td>CL-8136</td><td>Delete an unassigned type</td><td>Removed after save</td><td>Removed; gone from the site page too</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CLEANUP_site-after-type-deleted.png"></td></tr>
+<tr><td>C16</td><td>CL-8136</td><td>Disable an assigned type</td><td>Blocked, device named</td><td>"In use and cannot be disabled. Assigned devices: SN_MHK_urldevice"</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8136_C16_disable-assigned-warning.png"></td></tr>
+<tr><td>C17</td><td>CL-8136</td><td>Delete an assigned type</td><td>Blocked, device named</td><td>"…is in use and cannot be deleted. Assigned devices: SN_MHK_urldevice"</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8136_C17_C18_delete-assigned-warning.png"></td></tr>
+<tr><td>C18</td><td>CL-8136</td><td>More than 5 devices: 5 names then "…"</td><td>5 names, then "…"</td><td>No Culver's type has more than 5 devices</td><td><span class="s BLOCKED">BLOCKED</span></td><td>—</td></tr>
+<tr><td>C19</td><td>CL-8136</td><td>Trash icon colour</td><td>Red</td><td>rgb(240, 73, 88)</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8136_C01_hoo-column.png"></td></tr>
+<tr><td>D01</td><td>CL-8138</td><td>Edit Device dropdown</td><td>Present</td><td>Present, "ALL day"</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8138_D01_edit-device-hoo.png"></td></tr>
+<tr><td>D02</td><td>CL-8138</td><td>Dropdown options</td><td>Enabled types only</td><td>The 6 enabled types</td><td><span class="s PASS">PASS</span></td><td>Checked in the page</td></tr>
+<tr><td>D04</td><td>CL-8138</td><td>Add Device default</td><td>Blank</td><td>Blank</td><td><span class="s PASS">PASS</span></td><td>Checked in the page</td></tr>
+<tr><td>D05</td><td>CL-8138</td><td>Assign, update, reload</td><td>Saved</td><td>Kept after reload; later reverted to "ALL day"</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8138_D05_assignment-persisted.png"></td></tr>
+<tr><td>S01</td><td>CL-8201</td><td>Sites › Hours of Operation</td><td>Page lists all sites</td><td>/HoursOfOperation, 1,102 sites</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8201_S01_manage-hoo-page.png"></td></tr>
+<tr><td>S02</td><td>CL-8201</td><td>Expand site</td><td>First enabled type selected; Follow Default ticked; timings locked</td><td>As expected (0/0 greyed out)</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8201_S03_open-without-times.png"></td></tr>
+<tr><td>S03</td><td>CL-8201</td><td>Day Open with no times</td><td>Save blocked</td><td>"Please enter valid opening and closing times for days marked as Open."</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8201_S03_open-without-times.png"></td></tr>
+<tr><td>S04</td><td>CL-8201</td><td>Save hours, reload</td><td>Kept</td><td>Wed 06:00–10:00 and 06:00–11:45 PM kept after reload</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8201_S05_saved-inside-hours.png"></td></tr>
+<tr><td>M01</td><td>CL-8141</td><td>Outside hours: moon icon</td><td>Moon shown</td><td>Moon shown</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8141_S02_moon-icon-outside-hours.png"></td></tr>
+<tr><td>M02</td><td>CL-8141</td><td>Inside hours: no moon</td><td>No moon</td><td>No moon</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/CL-8141_S03_no-moon-inside-hours.png"></td></tr>
+<tr><td>M03</td><td>CL-8141</td><td>Moon tooltip text</td><td>"Device is outside configured Hours of Operation."</td><td>"Outside hours of operation"</td><td><span class="s FAIL">FAIL</span></td><td><img src="../screenshots/CL-8141_S02_moon-icon-outside-hours.png"></td></tr>
+<tr><td>P01</td><td>End to end</td><td>Outside hours</td><td>Preview black</td><td>Black</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/HOO_PREVIEW_P01_outside-hours_screen.png"></td></tr>
+<tr><td>P02</td><td>End to end</td><td>Inside hours</td><td>Preview shows content</td><td>Menu board</td><td><span class="s PASS">PASS</span></td><td><img src="../screenshots/HOO_PREVIEW_P02_inside-hours_screen.png"></td></tr>
+</table>
+
+<h2>Defect</h2>
+<div class="box defect">
+  <b>CL-8141: moon icon tooltip text is wrong (minor).</b> Seen on 2026-12-15 and again on 2026-12-16.
+  <ol>
+    <li>Assign a type to SN_MHK_urldevice and set site hours that exclude the current time.</li>
+    <li>Open Devices and hover the moon icon in the Status column.</li>
+  </ol>
+  <b>Expected:</b> "Device is outside configured Hours of Operation."<br>
+  <b>Actual:</b> "Outside hours of operation" (the <code>title</code> of <code>img[src*=moon-icon]</code>)
+</div>
+
+<h2>Not tested</h2>
+<div class="box">
+  <ul>
+    <li>Device import/export (CL-8142) and site import/export (CL-8143)</li>
+    <li>Player-level and multi-output behaviour (CL-8303, CL-8360)</li>
+    <li>Overnight-closing warning</li>
+    <li>Site-level timing override</li>
+    <li>Customer without Hours of Operation (needs another account)</li>
+  </ul>
+</div>
+
+<h2>Cleanup</h2>
+<div class="box">
+  <ul>
+    <li>Customer types back to the original 5; <code>_QA_TEST_HOO</code> and <code>_QA_AUTO_HOO_1</code> deleted.</li>
+    <li>SN_MHK_urldevice back on "ALL day".</li>
+    <li>Adrian MI: the test type's hours went away with the type. Existing hours were not touched.</li>
+  </ul>
+</div>
+
+<div id="zoom" onclick="this.style.display='none'"><img></div>
+<script>
+  document.querySelectorAll('td img, .pair img').forEach(i => i.onclick = () => {
+    const z = document.getElementById('zoom'); z.querySelector('img').src = i.src; z.style.display = 'flex';
+  });
+</script>
+</body>
+</html>
